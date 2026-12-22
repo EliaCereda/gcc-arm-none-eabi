@@ -27,7 +27,7 @@ channels = ["https://prefix.dev/eliacereda", "conda-forge"]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
 
 [dependencies]
-gcc-arm-none-eabi = "16.2.*"
+gcc-arm-none-eabi = "15.3.*"
 ```
 
 Then `pixi install` and `arm-none-eabi-gcc` is on the environment path.
@@ -41,7 +41,6 @@ Arm names its releases `15.2.rel1`, which is not a usable conda version: the
 
 | Arm release | conda version | Notes |
 | --- | --- | --- |
-| `16.2.rel1` | `16.2.1` | |
 | `15.3.rel2` | `15.3.2` | `gcc --version` says 15.3.1: GCC's own version doesn't count Arm's respins |
 | `15.2.rel1` | `15.2.1` | Crashes on CMSIS-DSP's `arm_atan2_q31.c` for Cortex-M55, like Arm's own binaries |
 | `13.3.rel1` | `13.3.1` | |
@@ -72,10 +71,10 @@ Recipe-only respins bump `build_number` there.
 ## Building locally
 
 ```sh
-pixi run build 16.2.1
+pixi run build 15.3.2
 ```
 
-This builds the release described in `recipe/releases/16.2.1.yaml`. Expect a **long**
+This builds the release described in `recipe/releases/15.3.2.yaml`. Expect a **long**
 build — several hours, dominated by building libgcc/newlib once per multilib.
 The build is fully conda-native: compilers (`${{ compiler('c') }}`, conda-forge
 gcc 13 with the glibc 2.28 sysroot — see [recipe/variants.yaml](recipe/variants.yaml))
@@ -119,7 +118,7 @@ API key).
 
 Release flow: add `recipe/releases/<version>.yaml` (Arm's sources, checksums and
 manifests are on [GitLab](https://gitlab.arm.com/tooling/gnu-toolchains-for-arm)),
-tag `v<version>` (e.g. `v16.2.1`), push the tag. For a respin, bump `build_number`
+tag `v<version>` (e.g. `v15.3.2`), push the tag. For a respin, bump `build_number`
 and tag `v<version>-<build_number>`.
 
 Note that CI runs close to the runner time limit. If a build starts timing out,
