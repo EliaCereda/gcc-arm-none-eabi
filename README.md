@@ -27,7 +27,7 @@ channels = ["https://prefix.dev/eliacereda", "conda-forge"]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
 
 [dependencies]
-gcc-arm-none-eabi = "15.2.*"
+gcc-arm-none-eabi = "15.3.*"
 ```
 
 Then `pixi install` and `arm-none-eabi-gcc` is on the environment path.
@@ -39,12 +39,15 @@ Arm names its releases `15.2.rel1`, which is not a usable conda version: the
 `.rel1` segment sorts unpredictably against a future `15.3.rel1` and confuses
 `>=15.2`-style specs. The package maps them to plain three-part versions:
 
-| Arm release | conda version |
-| --- | --- |
-| `15.2.rel1` | `15.2.1` |
+| Arm release | conda version | Notes |
+| --- | --- | --- |
+| `15.3.rel2` | `15.3.2` | `gcc --version` says 15.3.1: GCC's own version doesn't count Arm's respins |
+| `15.2.rel1` | `15.2.1` | Crashes on CMSIS-DSP's `arm_atan2_q31.c` for Cortex-M55, like Arm's own binaries |
+| `13.3.rel1` | `13.3.1` | |
 
-The Arm release name is kept in `context.arm_release` in the recipe and is what
-builds the source download URL. Recipe-only respins bump `build.number`.
+Each release has a file in [recipe/releases/](recipe/releases) with its Arm
+release name, source checksum, build script version and build number.
+Recipe-only respins bump `build_number` there.
 
 ## What this build includes
 
@@ -68,10 +71,10 @@ builds the source download URL. Recipe-only respins bump `build.number`.
 ## Building locally
 
 ```sh
-pixi run build
+pixi run build 15.3.2
 ```
 
-This runs `rattler-build build --recipe recipe/recipe.yaml`. Expect a **long**
+This builds the release described in `recipe/releases/15.3.2.yaml`. Expect a **long**
 build — several hours, dominated by building libgcc/newlib once per multilib.
 The build is fully conda-native: compilers (`${{ compiler('c') }}`, conda-forge
 gcc 13 with the glibc 2.28 sysroot — see [recipe/variants.yaml](recipe/variants.yaml))
@@ -81,11 +84,12 @@ from the pinned sysroot rather than from the build machine.
 
 ### How the source tree is assembled
 
-Two sources are combined by the recipe into the layout Arm's scripts require:
+The sources are combined by the recipe into the layout Arm's scripts require:
 
 ```
 $SRC_DIR/src/
   gnu-devtools-for-arm/     <- git, pinned tag (MIT)
+  zstd/                     <- zstd release, for snapshots that don't ship it
   gcc/  binutils-gdb/  newlib-cygwin/  gmp/  mpfr/  mpc/  isl/  libexpat/  ...
                             <- Arm's source snapshot tarball
 ```
@@ -105,15 +109,17 @@ straight into the conda build prefix.
 ## CI and publishing
 
 GitHub Actions ([.github/workflows/conda.yml](.github/workflows/conda.yml)) builds
-every platform natively on hosted runners (`ubuntu-24.04`, `ubuntu-24.04-arm`,
-`macos-15`) on every push/PR. Pushing a `v*` tag additionally uploads the packages to the
+every release for every platform natively on hosted runners (`ubuntu-24.04`,
+`ubuntu-24.04-arm`, `macos-15`) on every push/PR. Pushing a `v*` tag builds only the
+release it names and uploads the packages to the
 `eliacereda` channel on prefix.dev, authenticating via OIDC trusted publishing
 (the repository is registered as a Trusted Publisher on prefix.dev; no stored
 API key).
 
-Release flow: bump `context.version` / `context.arm_release` (and
-`context.devtools_rev` if appropriate) in the recipe, tag `v<version>`
-(e.g. `v15.2.1`), push the tag.
+Release flow: add `recipe/releases/<version>.yaml` (Arm's sources, checksums and
+manifests are on [GitLab](https://gitlab.arm.com/tooling/gnu-toolchains-for-arm)),
+tag `v<version>` (e.g. `v15.3.2`), push the tag. For a respin, bump `build_number`
+and tag `v<version>-<build_number>`.
 
 Note that CI runs close to the runner time limit. If a build starts timing out,
 the options are to cut the multilib list further, or move to a self-hosted

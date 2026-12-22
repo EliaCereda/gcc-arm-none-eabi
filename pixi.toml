@@ -8,5 +8,5 @@ platforms = ["linux-64", "linux-aarch64", "osx-arm64", "osx-64"]
 rattler-build = ">=0.40"
 
 [tasks]
-build = "rattler-build build --recipe recipe/recipe.yaml --output-dir output"
+build = { cmd = "rattler-build build --recipe recipe/recipe.yaml --variant-config recipe/releases/{{ version }}.yaml --output-dir output", args = ["version"] }
 test = "rattler-build test --package-file"

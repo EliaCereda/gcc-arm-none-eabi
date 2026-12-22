@@ -1,0 +1,8 @@
+# Arm GNU Toolchain 15.3.rel2
+version: ["15.3.2"]
+arm_release: ["15.3.rel2"]
+src_sha256: ["59bf354b14755172eb238511542c599a6ec3540a19164b8dfe1accbe084c8089"]
+devtools_rev: ["v1.6.1"]
+bundled_zstd: ["yes"]
+gcc_config_flags: [""]
+build_number: ["0"]
