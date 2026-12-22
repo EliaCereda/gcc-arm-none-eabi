@@ -33,6 +33,19 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   # ')'"). Drop it, as the gap-riscv-gnu-toolchain recipe does.
   find src -path '*/zlib/zutil.h' -exec sed -i '/define fdopen(fd,mode) NULL/d' {} +
 
+  # GCC defines NULL as nullptr at the end of system.h, but libiberty's
+  # obstack.h includes <stddef.h> after that, and clang's version resets NULL to
+  # __null. GCC 13 then fails wherever NULL goes through a template ("no viable
+  # conversion", "no matching constructor"); 15.2 and later build without this.
+  if grep -q '^13\.' src/gcc/gcc/BASE-VER; then
+    sed -i '/^#include <string.h>/a\
+#if defined __cplusplus \&\& defined GCC_SYSTEM_H\
+# undef NULL\
+# define NULL nullptr\
+#endif' src/gcc/include/obstack.h
+    grep -q 'define NULL nullptr' src/gcc/include/obstack.h
+  fi
+
   # bison regenerates binutils' windres grammars (defparse.y, rcparse.y) and
   # searches for its m4 by the name "gm4" first, which on the runner resolves
   # to Xcode's BSD gm4 ("unrecognized option --gnu", SIGPIPE, Error 141).
