@@ -1,0 +1,8 @@
+# Arm GNU Toolchain 16.2.rel1
+version: ["16.2.1"]
+arm_release: ["16.2.rel1"]
+src_sha256: ["592ee6ffc7aa7100ea162c83bc0779f1c030d640c647e11d6a147ba6b3782639"]
+devtools_rev: ["v1.6.9"]
+bundled_zstd: ["yes"]
+gcc_config_flags: [""]
+build_number: ["0"]

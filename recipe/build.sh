@@ -124,6 +124,7 @@ export nano_installdir="${SRC_DIR}/nano_install"
 #                        embedded cross toolchain, and a host plugin .so has
 #                        no place in a package whose binaries must be
 #                        self-contained
+# GCC_CONFIG_FLAGS       release-specific GCC configure flag, from recipe/releases/
 # no --tag               Arm asks that their release branding not be reused
 "${SRC_DIR}/src/gnu-devtools-for-arm/build-baremetal-toolchain.sh" \
   --target=arm-none-eabi \
@@ -137,6 +138,7 @@ export nano_installdir="${SRC_DIR}/nano_install"
   --no-check-gdb \
   --config-flags-gcc=--with-multilib-list=rmprofile \
   --config-flags-gcc=--disable-libcc1 \
+  ${GCC_CONFIG_FLAGS:+"--config-flags-gcc=${GCC_CONFIG_FLAGS}"} \
   --bugurl="https://github.com/EliaCereda/gcc-arm-none-eabi/issues"
 
 # Strip the heavyweight debug sections from the target libraries and objects,

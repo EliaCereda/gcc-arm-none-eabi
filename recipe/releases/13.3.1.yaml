@@ -1,0 +1,9 @@
+# Arm GNU Toolchain 13.3.rel1
+# Arm configured this release with --disable-tls, which gnu-devtools-for-arm dropped in v1.5.2.
+version: ["13.3.1"]
+arm_release: ["13.3.rel1"]
+src_sha256: ["8fd5babbe95a02e82aa4cdbbd8a96ad4adac07fb1b03e8cdba86755d36370a90"]
+devtools_rev: ["v1.6.3"]
+bundled_zstd: ["no"]
+gcc_config_flags: ["--disable-tls"]
+build_number: ["0"]

@@ -1,0 +1,10 @@
+# Arm GNU Toolchain 15.2.rel1
+# GCC crashes (segmentation fault in RTL pass ce1) on CMSIS-DSP's arm_atan2_q31.c for Cortex-M55.
+# Arm's own binaries do too; 13.3.rel1, 15.3.rel2 and 16.2.rel1 do not.
+version: ["15.2.1"]
+arm_release: ["15.2.rel1"]
+src_sha256: ["06f4e5792b566a771c300ac6f46c3422e23e34f4e3a5d44a8cb5594ead6fb82e"]
+devtools_rev: ["v1.6.3"]
+bundled_zstd: ["no"]
+gcc_config_flags: [""]
+build_number: ["2"]
